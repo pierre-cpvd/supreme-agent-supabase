@@ -13,9 +13,10 @@ export async function handleDelete(context: RouteContext): Promise<Response> {
 }
 
 async function deleteHabit(supabaseClient: any, userId: string, habitId: string): Promise<Response> {
+  // Soft delete: mark as inactive instead of hard delete
   const { error } = await supabaseClient
     .from('habits')
-    .delete()
+    .update({ is_active: false })
     .eq('id', habitId)
     .eq('user_id', userId)
 

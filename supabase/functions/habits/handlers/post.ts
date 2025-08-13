@@ -1,5 +1,6 @@
 import type { RouteContext, CreateHabitRequest, ToggleHabitRequest } from '../types/index.ts'
 import { createResponse, createErrorResponse } from '../utils/response.ts'
+import { transformCreateHabitRequest, transformHabitWithCategory, transformHabitEntry } from '../utils/mappers.ts'
 
 export async function handlePost(context: RouteContext): Promise<Response> {
   const { supabaseClient, userId, segments, request } = context
@@ -24,8 +25,9 @@ export async function handlePost(context: RouteContext): Promise<Response> {
 }
 
 async function createHabit(supabaseClient: any, userId: string, habitData: CreateHabitRequest): Promise<Response> {
+  const transformedData = transformCreateHabitRequest(habitData)
   const fullHabitData = {
-    ...habitData,
+    ...transformedData,
     user_id: userId,
     streak: 0,
     longest_streak: 0,
@@ -51,7 +53,7 @@ async function createHabit(supabaseClient: any, userId: string, habitData: Creat
     return createErrorResponse(error.message, 400)
   }
 
-  return createResponse(data, 201)
+  return createResponse(transformHabitWithCategory(data), 201)
 }
 
 async function toggleHabitCompletion(supabaseClient: any, userId: string, habitId: string, body: ToggleHabitRequest): Promise<Response> {
@@ -99,5 +101,5 @@ async function toggleHabitCompletion(supabaseClient: any, userId: string, habitI
     result = data
   }
 
-  return createResponse(result)
+  return createResponse(transformHabitEntry(result))
 }

@@ -1,5 +1,6 @@
 import type { RouteContext, UpdateHabitRequest } from '../types/index.ts'
 import { createResponse, createErrorResponse } from '../utils/response.ts'
+import { transformUpdateHabitRequest, transformHabitWithCategory } from '../utils/mappers.ts'
 
 export async function handlePut(context: RouteContext): Promise<Response> {
   const { supabaseClient, userId, segments, request } = context
@@ -19,9 +20,10 @@ export async function handlePut(context: RouteContext): Promise<Response> {
 }
 
 async function updateHabit(supabaseClient: any, userId: string, habitId: string, updates: UpdateHabitRequest): Promise<Response> {
+  const transformedUpdates = transformUpdateHabitRequest(updates)
   const { data, error } = await supabaseClient
     .from('habits')
-    .update(updates)
+    .update(transformedUpdates)
     .eq('id', habitId)
     .eq('user_id', userId)
     .select(`
@@ -39,5 +41,5 @@ async function updateHabit(supabaseClient: any, userId: string, habitId: string,
     return createErrorResponse(error.message, 400)
   }
 
-  return createResponse(data)
+  return createResponse(transformHabitWithCategory(data))
 }

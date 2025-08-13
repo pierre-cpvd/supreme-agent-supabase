@@ -1,5 +1,6 @@
 import type { RouteContext, HabitQueryParams, HabitEntriesQueryParams } from '../types/index.ts'
 import { createResponse, createErrorResponse } from '../utils/response.ts'
+import { transformHabitWithCategory, transformHabitEntry } from '../utils/mappers.ts'
 
 export async function handleGet(context: RouteContext): Promise<Response> {
   const { supabaseClient, userId, segments, searchParams } = context
@@ -62,7 +63,8 @@ async function getHabitsList(supabaseClient: any, userId: string, searchParams: 
     return createErrorResponse(error.message, 400)
   }
 
-  return createResponse({ habits: data, total: data.length })
+  const transformedHabits = data.map(transformHabitWithCategory)
+  return createResponse({ habits: transformedHabits, total: transformedHabits.length })
 }
 
 async function getHabitsStats(supabaseClient: any, userId: string): Promise<Response> {
@@ -95,7 +97,7 @@ async function getHabitById(supabaseClient: any, userId: string, habitId: string
     return createErrorResponse(error.message, 404)
   }
 
-  return createResponse(data)
+  return createResponse(transformHabitWithCategory(data))
 }
 
 async function getHabitEntries(supabaseClient: any, userId: string, habitId: string, searchParams: URLSearchParams): Promise<Response> {
@@ -121,5 +123,6 @@ async function getHabitEntries(supabaseClient: any, userId: string, habitId: str
     return createErrorResponse(error.message, 400)
   }
 
-  return createResponse({ entries: data })
+  const transformedEntries = data.map(transformHabitEntry)
+  return createResponse({ entries: transformedEntries })
 }
